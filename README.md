@@ -6,8 +6,9 @@ A 12-month linear calendar for Obsidian to visualize note flow and clusters. Vis
 
 ## Features
 
-- **Continuous 12-Month View:** See the entire year laid out horizontally.
-- **Event Visualization:** Automatically plot notes onto the calendar based on frontmatter dates.
+- **Continuous 12-Month View (Horizontal & Vertical):** Switch between horizontal (months as rows) and vertical (months as columns) layouts directly from the toolbar or settings.
+- **Event Visualization:** Automatically plot notes onto the calendar based on frontmatter dates, with titles that sit cleanly to the right of short entries when they don't fit inside the bar.
+- **Monthly "Sometime" Column:** Keep flexible, unscheduled monthly plans in a collapsible **Sometime** column on the right of each month row, with a quick `+ Sometime` button per month.
 - **Categories & Filtering:** Color-code events by category and toggle them on/off.
 - **Efficient Auto-Refresh:** Automatically updates when you edit event files.
 - **Drag & Drop (Coming Soon):** *Planned feature.*
@@ -44,10 +45,22 @@ category: Work        # Optional: Matches your settings for color coding
 ---
 ```
 
+For a **"Sometime"** entry (assigned to a month without a specific day), add `sometime: true` alongside `start_date` (or use a month-only `start_date: 2026-03`):
+
+```yaml
+---
+tags: linearCal
+start_date: 2026-03-01
+sometime: true
+category: Personal
+---
+```
+
 ## Settings
 
 - **Trigger Tag:** The tag used to identify which notes are events (default: `#linearCal`).
 - **Default Events Folder:** Where new events created via the plugin will be saved.
+- **Default Layout:** Choose between `Horizontal` and `Vertical` layout.
 - **Categories:** Define your own categories and assign them colors.
     - *Example:* "Work" (Blue), "Personal" (Green), "Urgent" (Red).
 

@@ -7,6 +7,7 @@
 
 .cal-controls {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 12px;
     padding: 10px 20px;
@@ -23,6 +24,7 @@
     background-color: var(--background-primary);
     padding: 20px;
     overflow: auto;
+    position: relative;
 }
 
 .month-row {
@@ -37,6 +39,7 @@
     display: flex;
     flex-direction: row;
     min-width: max-content;
+    align-items: center;
 }
 
 .days-container {
@@ -129,6 +132,19 @@
     text-transform: uppercase;
 }
 
+/* Hidden offscreen text measurement helper */
+.event-label-measure {
+    position: absolute;
+    top: -9999px;
+    left: -9999px;
+    visibility: hidden;
+    pointer-events: none;
+    white-space: nowrap;
+    font-size: 0.65em;
+    font-weight: bold;
+}
+
+/* Dated event bars (inside text) */
 .event-label-bar {
     position: absolute;
     height: 24px;
@@ -144,15 +160,474 @@
     text-overflow: ellipsis;
     cursor: pointer;
     z-index: 10;
+    box-sizing: border-box;
+    transition: filter 0.15s ease;
 }
 
+.event-label-bar:hover {
+    filter: brightness(1.08);
+}
+
+/* Overflowing event wrapper (title sits to the right, or left at the far right edge) */
+.event-label-wrapper {
+    position: absolute;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    z-index: 10;
+    pointer-events: auto;
+}
+
+.event-label-wrapper .event-label-bar.is-bar-only {
+    position: static;
+    flex-shrink: 0;
+    padding: 0;
+}
+
+.event-overflow-title {
+    font-size: 0.65em;
+    font-weight: bold;
+    color: var(--text-normal);
+    line-height: 24px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-shadow: 0 0 4px var(--background-primary);
+    user-select: none;
+}
+
+.event-label-wrapper.is-overflow-right .event-overflow-title {
+    margin-left: 6px;
+}
+
+.event-label-wrapper.is-overflow-left .event-overflow-title {
+    margin-right: 6px;
+}
+
+.event-label-wrapper:hover .event-label-bar {
+    filter: brightness(1.08);
+}
+
+.event-label-wrapper:hover .event-overflow-title {
+    text-decoration: underline;
+}
+
+/* Sometime column (right side of each month) */
+.sometime-header {
+    width: 176px;
+    min-width: 176px;
+    flex-shrink: 0;
+    margin-left: 10px;
+    padding: 0 8px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    font-size: 0.72em;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+    user-select: none;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+.sometime-header:hover:not(.sometime-footer-spacer) {
+    color: var(--text-normal);
+    background-color: var(--background-modifier-hover);
+}
+
+.sometime-header.sometime-footer-spacer {
+    cursor: default;
+}
+
+.sometime-header.is-collapsed {
+    width: 34px;
+    min-width: 34px;
+    justify-content: center;
+    padding: 0;
+}
+
+.sometime-cell {
+    width: 176px;
+    min-width: 176px;
+    flex-shrink: 0;
+    margin-left: 10px;
+    padding: 6px 8px;
+    border-left: 1px dashed var(--background-modifier-border);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 4px;
+    box-sizing: border-box;
+}
+
+.sometime-cell.is-collapsed {
+    width: 34px;
+    min-width: 34px;
+    padding: 6px 2px;
+    align-items: center;
+    justify-content: center;
+}
+
+.sometime-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+}
+
+.sometime-event-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 7px;
+    border-radius: 4px;
+    border: 1px solid var(--background-modifier-border);
+    background-color: var(--background-secondary);
+    color: var(--text-normal);
+    font-size: 0.68em;
+    font-weight: 600;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.sometime-event-item:hover {
+    border-color: var(--interactive-accent);
+    background-color: var(--background-modifier-hover);
+}
+
+.sometime-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.sometime-dot.is-uncategorized {
+    background-color: transparent;
+    border: 1.5px solid var(--text-muted);
+    box-sizing: border-box;
+}
+
+.sometime-event-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+
+.linear-cal-view-container .add-sometime-btn {
+    width: 100%;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 4px;
+    border: 1px dashed var(--background-modifier-border);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.68em;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: none;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.linear-cal-view-container .add-sometime-btn:hover {
+    color: var(--text-normal);
+    border-color: var(--interactive-accent);
+    background-color: var(--background-modifier-hover);
+}
+
+.linear-cal-view-container .sometime-collapsed-badge {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--background-modifier-border);
+    background-color: var(--background-secondary);
+    color: var(--text-normal);
+    font-size: 0.68em;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.linear-cal-view-container .sometime-collapsed-badge:hover {
+    border-color: var(--interactive-accent);
+    color: var(--interactive-accent);
+}
+
+/* Add Event modal category pills */
+.modal-category-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: flex-end;
+}
+
+.linear-cal-add-modal .modal-category-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 4px;
+    border: 1px solid var(--background-modifier-border);
+    background-color: var(--background-secondary);
+    color: var(--text-normal);
+    font-size: 0.8em;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: none;
+}
+
+.linear-cal-add-modal .modal-category-pill:hover {
+    border-color: var(--interactive-accent);
+}
+
+.linear-cal-add-modal .modal-category-pill.is-selected {
+    border-color: var(--interactive-accent);
+    background-color: var(--interactive-accent);
+    color: var(--text-on-accent);
+}
+
+.linear-cal-add-modal .modal-category-pill.is-selected .modal-category-dot {
+    box-shadow: 0 0 0 1.5px var(--text-on-accent);
+}
+
+.modal-category-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+/* Legend */
 .cal-legend {
     display: flex;
+    flex-wrap: wrap;
     gap: 24px;
     padding: 15px 20px;
     background: var(--background-secondary);
     border-top: 1px solid var(--background-modifier-border);
     flex-shrink: 0;
+}
+
+/* Vertical layout */
+.linear-grid.is-vertical {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 0;
+    padding: 12px 16px 20px 12px;
+}
+
+.v-linear-board {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 4px;
+    min-width: max-content;
+}
+
+.v-day-header-col {
+    display: flex;
+    flex-direction: column;
+    width: 34px;
+    min-width: 34px;
+    flex-shrink: 0;
+}
+
+.v-day-header-col.is-left {
+    position: sticky;
+    left: 0;
+    z-index: 22;
+    background-color: var(--background-primary);
+}
+
+.v-month-col {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    border-right: 1px solid var(--background-modifier-border);
+    padding-right: 2px;
+    box-sizing: border-box;
+}
+
+.v-month-header {
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 0.9em;
+    color: var(--text-normal);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background-color: var(--background-primary);
+    border-bottom: 1px solid var(--background-modifier-border);
+    margin-bottom: 4px;
+    flex-shrink: 0;
+}
+
+.v-day-header-col.is-left .v-month-header {
+    z-index: 23;
+}
+
+.v-days-container {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    gap: 2px;
+}
+
+.linear-cal-view-container .v-day-cell {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    height: 28px;
+    min-height: 28px;
+    padding: 0 4px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    border-left: none;
+    border-top: 0.5px solid var(--background-modifier-border);
+    background-color: var(--background-secondary);
+    color: var(--text-muted);
+    font-size: 0.75em;
+    position: relative;
+    box-sizing: border-box;
+}
+
+.linear-cal-view-container .v-day-cell .day-number {
+    width: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 2;
+}
+
+.linear-cal-view-container .v-day-cell.weekend-tint {
+    background-color: var(--background-secondary-alt);
+}
+
+.linear-cal-view-container .v-day-cell.header {
+    background: transparent;
+    border: none;
+    justify-content: center;
+    padding: 0;
+    font-weight: 900;
+    color: var(--text-faint);
+    font-size: 0.65em;
+    text-transform: uppercase;
+}
+
+.linear-cal-view-container .v-day-cell.is-today::after {
+    top: 2px;
+    left: 2px;
+    width: 24px;
+    height: 24px;
+}
+
+.v-event-bar {
+    position: absolute;
+    border-radius: 4px;
+    padding: 3px 6px;
+    font-size: 0.68em;
+    font-weight: bold;
+    color: white;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    z-index: 10;
+    box-sizing: border-box;
+    overflow: hidden;
+    transition: filter 0.15s ease;
+}
+
+.v-event-bar:hover {
+    filter: brightness(1.08);
+}
+
+.v-event-bar.is-single-day .v-event-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.v-event-bar.is-multi-day {
+    align-items: flex-start;
+    padding-top: 5px;
+}
+
+.v-event-bar.is-multi-day .v-event-title {
+    white-space: normal;
+    word-break: break-word;
+    line-height: 1.25;
+}
+
+.v-sometime-header {
+    margin-top: 8px;
+    padding: 6px 2px;
+    border-top: 1px dashed var(--background-modifier-border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    font-size: 0.68em;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+    user-select: none;
+    box-sizing: border-box;
+}
+
+.v-sometime-header:hover {
+    color: var(--text-normal);
+    background-color: var(--background-modifier-hover);
+}
+
+.v-sometime-header-label {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    letter-spacing: 0.02em;
+}
+
+.v-sometime-header.is-collapsed {
+    align-items: center;
+}
+
+.v-sometime-header.is-collapsed .v-sometime-header-label {
+    writing-mode: horizontal-tb;
+    transform: none;
+}
+
+.v-sometime-cell {
+    width: 100%;
+    min-width: 0;
+    margin-left: 0;
+    margin-top: 8px;
+    padding: 6px 4px;
+    border-left: none;
+    border-top: 1px dashed var(--background-modifier-border);
+}
+
+.v-sometime-cell.is-collapsed {
+    width: 100%;
+    min-width: 0;
+    padding: 6px 4px;
+    align-items: center;
+    justify-content: center;
 }
 
 .legend-item {
